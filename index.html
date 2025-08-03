@@ -1,1 +1,413 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GFR Chapter 5 Quiz</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styles and Animations -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Fade-in animation for questions */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        /* Hide arrows on number input */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 flex flex-col items-center justify-center min-h-screen p-4">
+
+    <!-- Global Headings -->
+    <div class="text-center mb-6">
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-700">General Financial Rules (Chapter 5) Quiz</h1>
+        <h2 id="global-subtitle" class="text-lg text-gray-500 mt-1"></h2>
+    </div>
+
+    <!-- Main Quiz Container -->
+    <div id="quiz-container" class="bg-white w-full max-w-3xl rounded-2xl shadow-lg p-6 md:p-8">
+        
+        <!-- Quiz Header -->
+        <div id="quiz-header" class="border-b border-gray-200 pb-4 mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <!-- Score and Reset -->
+                <div class="flex items-center gap-4">
+                    <p class="text-lg font-semibold">Score: <span id="score" class="text-indigo-600">0</span></p>
+                    <button id="reset-score-btn" class="text-xs text-gray-500 hover:text-indigo-600 transition-colors">Reset Score</button>
+                </div>
+                <!-- Navigation -->
+                <div class="flex items-center gap-2">
+                     <label for="jump-input" class="text-sm text-gray-600">Jump to:</label>
+                     <input type="number" id="jump-input" class="w-16 p-1 border border-gray-300 rounded-md text-center">
+                     <button id="jump-btn" class="px-3 py-1 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 text-sm">Go</button>
+                </div>
+            </div>
+            
+            <!-- Question Counter and Progress Bar -->
+            <div>
+                 <p class="text-sm text-gray-600 mb-2 text-right">Question <span id="question-number"></span> of <span id="total-questions"></span></p>
+                 <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-xl md:text-2xl font-semibold mb-6 min-h-[80px]"></h2>
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+            <p id="feedback-message" class="text-center font-medium my-4 min-h-[24px]"></p>
+            
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between items-center mt-6">
+                <button id="prev-btn" class="px-6 py-2 bg-gray-300 text-gray-700 rounded-lg shadow hover:bg-gray-400 transition-all disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed">
+                    &larr; Previous
+                </button>
+                <div id="next-btn-container" class="hidden">
+                    <button id="next-btn" class="px-6 py-2 bg-indigo-600 text-white rounded-lg shadow hover:bg-indigo-700 transition-all">
+                        Next &rarr;
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center py-10">
+            <h2 class="text-3xl font-bold mb-4">Quiz Completed!</h2>
+            <p id="final-score" class="text-2xl mb-8">Your final score is 0 out of 0</p>
+            <button id="restart-btn" class="px-8 py-3 bg-indigo-600 text-white text-lg rounded-lg shadow hover:bg-indigo-700 transition-all">
+                Restart Quiz
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DATA ---
+            // All questions extracted from the provided PDF document.
+            const quizData = [
+                {
+                    question: "Works which add capital value to existing assets but do not create new assets are called",
+                    options: ["Original Works", "Repair Works", "Minor Works", "Contingent Works"],
+                    answer: "Minor Works"
+                },
+                {
+                    question: "New constructions, site preparation, additions and alterations to existing works, special repairs to newly purchased or previously abandoned buildings or structures, including re-modelling or replacement are called",
+                    options: ["Original Works", "Repair Works", "Minor Works", "Contingent Works"],
+                    answer: "Original Works"
+                },
+                {
+                    question: "Subject to certain conditions a Ministry or Department at its discretion may directly execute repair works estimated to cost up to Rupees",
+                    options: ["10 lakhs", "15 lakhs", "20 lakhs", "30 lakhs"],
+                    answer: "30 lakhs"
+                },
+                {
+                    question: "A Ministry or Department may, at its discretion, assign to any Public Works Organisation (PWO) repair works estimated to cost above Rupees 30 Lakhs and original/minor works of",
+                    options: ["above 50 lakh", "above 1 crore", "above 2 crore", "any value"],
+                    answer: "any value"
+                },
+                {
+                    question: "Pick the incorrect one. No works shall be commenced or liability incurred in connection with it until",
+                    options: [
+                        "administrative approval has been obtained from the appropriate authority in each case.", 
+                        "sanction to incur expenditure has been obtained from the competent authority.", 
+                        "a properly detailed design has been sanctioned; while designing the projects etc, principles of Life Cycle cost may also be considered.", 
+                        "funds to cover the charge during the year and beyond till completion of the work have been provided by competent authority."
+                    ],
+                    answer: "funds to cover the charge during the year and beyond till completion of the work have been provided by competent authority."
+                },
+                {
+                    question: "State whether true or false. For purpose of approval and sanctions, a group of works which forms one project, shall be considered as one work. Therefore, approval or sanction of higher authority is not required as cost of each particular work in the project is within the powers of such approval or sanction of a lower authority.",
+                    options: ["True", "False", "Partially True", "Cannot be determined"],
+                    answer: "False"
+                },
+                {
+                    question: "Open tenders will be called for works costing Rupees",
+                    options: ["1 lakh to 10 lakh", "2 lakh to 15 lakh", "3 lakh to 20 lakh", "5 lakh to 30 lakh"],
+                    answer: "5 lakh to 30 lakh"
+                },
+                {
+                    question: "Limited tenders will be called for works costing less than Rupees",
+                    options: ["1 lakh", "2 lakh", "5 lakh", "10 lakh"],
+                    answer: "5 lakh"
+                },
+                {
+                    question: "To review the progress of the work, the Administrative Ministry or Department will set up a Review Committee...when the estimate cost of approved project is Rupees",
+                    options: ["50 crore and above", "100 crore and above", "200 crore and above", "500 crore and above"],
+                    answer: "100 crore and above"
+                },
+                {
+                    question: "The Review Committee shall have the powers to accept variation within",
+                    options: ["5% of the approved estimates.", "10% of the approved estimates.", "15% of the approved estimates.", "20% of the approved estimates."],
+                    answer: "10% of the approved estimates."
+                }
+            ];
+
+            // --- STATE VARIABLES ---
+            let currentQuestionIndex = 0;
+            let score = 0;
+            const userAnswers = new Array(quizData.length).fill(null); // To store user's selections
+
+            // --- DOM ELEMENTS ---
+            const globalSubtitle = document.getElementById('global-subtitle');
+            const quizContainer = document.getElementById('quiz-container');
+            const quizHeader = document.getElementById('quiz-header');
+            const scoreEl = document.getElementById('score');
+            const questionNumberEl = document.getElementById('question-number');
+            const totalQuestionsEl = document.getElementById('total-questions');
+            const progressBar = document.getElementById('progress-bar');
+            const questionArea = document.getElementById('question-area');
+            const questionTextEl = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const feedbackMessageEl = document.getElementById('feedback-message');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const nextBtnContainer = document.getElementById('next-btn-container');
+            const resultScreen = document.getElementById('result-screen');
+            const finalScoreEl = document.getElementById('final-score');
+            const restartBtn = document.getElementById('restart-btn');
+            const resetScoreBtn = document.getElementById('reset-score-btn');
+            const jumpInput = document.getElementById('jump-input');
+            const jumpBtn = document.getElementById('jump-btn');
+
+            // --- FUNCTIONS ---
+
+            /**
+             * Initializes or restarts the quiz.
+             */
+            function initQuiz() {
+                currentQuestionIndex = 0;
+                score = 0;
+                userAnswers.fill(null);
+                updateScoreDisplay();
+                
+                resultScreen.classList.add('hidden');
+                quizContainer.classList.remove('hidden');
+                quizHeader.classList.remove('hidden');
+                questionArea.classList.remove('hidden');
+                
+                totalQuestionsEl.textContent = quizData.length;
+                globalSubtitle.textContent = `Complete ${quizData.length} Questions - Exam Preparation Tool`;
+
+                displayQuestion(currentQuestionIndex);
+            }
+
+            /**
+             * Displays a question and its options based on the current index.
+             * @param {number} index - The index of the question to display.
+             */
+            function displayQuestion(index) {
+                // Apply fade-in animation
+                questionArea.classList.remove('fade-in');
+                void questionArea.offsetWidth; // Trigger reflow
+                questionArea.classList.add('fade-in');
+
+                const questionData = quizData[index];
+                questionTextEl.textContent = questionData.question;
+                optionsContainer.innerHTML = '';
+                feedbackMessageEl.textContent = '';
+                feedbackMessageEl.className = 'text-center font-medium my-4 min-h-[24px]'; // Reset classes
+
+                // Create and append option buttons
+                questionData.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.className = "w-full p-4 border border-gray-300 rounded-lg text-left hover:bg-gray-100 hover:shadow-md transition-all duration-200";
+                    button.addEventListener('click', () => selectAnswer(option, button));
+                    optionsContainer.appendChild(button);
+                });
+                
+                updateProgress();
+                
+                // If an answer was already given for this question, show it
+                if (userAnswers[index] !== null) {
+                    showPreviousAnswer();
+                } else {
+                    nextBtnContainer.classList.add('hidden');
+                }
+            }
+            
+            /**
+             * Handles the logic when a user selects an answer.
+             * @param {string} selectedOption - The text of the selected option.
+             * @param {HTMLButtonElement} selectedButton - The button element that was clicked.
+             */
+            function selectAnswer(selectedOption, selectedButton) {
+                // Disable all option buttons to prevent re-answering
+                Array.from(optionsContainer.children).forEach(btn => {
+                    btn.disabled = true;
+                    btn.classList.add('cursor-not-allowed');
+                });
+                
+                const correctAnswer = quizData[currentQuestionIndex].answer;
+                userAnswers[currentQuestionIndex] = selectedOption; // Store the user's choice
+
+                if (selectedOption === correctAnswer) {
+                    // Correct answer
+                    score++;
+                    selectedButton.classList.remove('bg-gray-100');
+                    selectedButton.classList.add('bg-green-500', 'text-white', 'border-green-500');
+                    feedbackMessageEl.textContent = 'Correct!';
+                    feedbackMessageEl.classList.add('text-green-600');
+                } else {
+                    // Incorrect answer
+                    selectedButton.classList.remove('bg-gray-100');
+                    selectedButton.classList.add('bg-red-500', 'text-white', 'border-red-500');
+                    
+                    // Highlight the correct answer
+                    Array.from(optionsContainer.children).forEach(btn => {
+                        if (btn.textContent === correctAnswer) {
+                            btn.classList.remove('bg-gray-100');
+                            btn.classList.add('bg-green-500', 'text-white', 'border-green-500');
+                        }
+                    });
+                    
+                    const correctOptionLetter = String.fromCharCode(65 + quizData[currentQuestionIndex].options.indexOf(correctAnswer));
+                    feedbackMessageEl.textContent = `Wrong! The correct answer is ${correctOptionLetter}: ${correctAnswer}`;
+                    feedbackMessageEl.classList.add('text-red-600');
+                }
+                
+                updateScoreDisplay();
+                nextBtnContainer.classList.remove('hidden');
+            }
+
+            /**
+             * Restores the visual state of a previously answered question.
+             */
+            function showPreviousAnswer() {
+                const previouslySelected = userAnswers[currentQuestionIndex];
+                const correctAnswer = quizData[currentQuestionIndex].answer;
+
+                Array.from(optionsContainer.children).forEach(button => {
+                    button.disabled = true;
+                    button.classList.add('cursor-not-allowed');
+
+                    if (button.textContent === correctAnswer) {
+                        button.classList.add('bg-green-500', 'text-white', 'border-green-500');
+                    }
+                    if (button.textContent === previouslySelected && previouslySelected !== correctAnswer) {
+                        button.classList.add('bg-red-500', 'text-white', 'border-red-500');
+                    }
+                });
+                
+                if (previouslySelected === correctAnswer) {
+                    feedbackMessageEl.textContent = 'Correct!';
+                    feedbackMessageEl.classList.add('text-green-600');
+                } else {
+                     const correctOptionLetter = String.fromCharCode(65 + quizData[currentQuestionIndex].options.indexOf(correctAnswer));
+                    feedbackMessageEl.textContent = `Wrong! The correct answer is ${correctOptionLetter}: ${correctAnswer}`;
+                    feedbackMessageEl.classList.add('text-red-600');
+                }
+
+                nextBtnContainer.classList.remove('hidden');
+            }
+
+            /**
+             * Updates the score and progress indicators.
+             */
+            function updateProgress() {
+                questionNumberEl.textContent = currentQuestionIndex + 1;
+                const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+                progressBar.style.width = `${progressPercentage}%`;
+                prevBtn.disabled = currentQuestionIndex === 0;
+            }
+
+            /**
+             * Updates the score display in the header.
+             */
+            function updateScoreDisplay() {
+                scoreEl.textContent = score;
+            }
+
+            /**
+             * Shows the final result screen.
+             */
+            function showResults() {
+                quizHeader.classList.add('hidden');
+                questionArea.classList.add('hidden');
+                resultScreen.classList.remove('hidden');
+                finalScoreEl.textContent = `Your final score is ${score} out of ${quizData.length}`;
+            }
+
+            /**
+             * Handles jumping to a specific question number.
+             */
+            function jumpToQuestion() {
+                const questionNum = parseInt(jumpInput.value);
+                if (questionNum >= 1 && questionNum <= quizData.length) {
+                    currentQuestionIndex = questionNum - 1;
+                    displayQuestion(currentQuestionIndex);
+                    jumpInput.value = '';
+                } else {
+                    alert(`Please enter a number between 1 and ${quizData.length}.`);
+                }
+            }
+
+
+            // --- EVENT LISTENERS ---
+            nextBtn.addEventListener('click', () => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizData.length) {
+                    displayQuestion(currentQuestionIndex);
+                } else {
+                    showResults();
+                }
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (currentQuestionIndex > 0) {
+                    currentQuestionIndex--;
+                    displayQuestion(currentQuestionIndex);
+                }
+            });
+
+            restartBtn.addEventListener('click', initQuiz);
+
+            resetScoreBtn.addEventListener('click', () => {
+                if(confirm("Are you sure you want to reset your score to 0? This action cannot be undone.")){
+                    score = 0;
+                    updateScoreDisplay();
+                }
+            });
+
+            jumpBtn.addEventListener('click', jumpToQuestion);
+            jumpInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    jumpToQuestion();
+                }
+            });
+
+            // --- INITIALIZATION ---
+            initQuiz();
+        });
+    </script>
+
+</body>
+</html>
